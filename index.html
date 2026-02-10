@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Date Proposal 💘</title>
+  <style>
+    :root{
+      --bg1:#0f1020; --bg2:#1d1230; --card:#ffffff12; --stroke:#ffffff22;
+      --text:#f7f7fb; --muted:#cfcfe6; --accent:#ff4d8d;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; overflow:hidden;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 15%, #3b2a6a 0%, transparent 60%),
+        radial-gradient(1000px 700px at 75% 75%, #7a1f4a 0%, transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:grid; place-items:center;
+      padding:24px;
+    }
+    .wrap{
+      width:min(720px, 96vw);
+      background:var(--card);
+      border:1px solid var(--stroke);
+      border-radius:26px;
+      padding:22px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 80px #00000055;
+      position:relative;
+    }
+    .top{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px; border-radius:999px;
+      background:#ffffff12; border:1px solid var(--stroke);
+      font-size:14px; color:var(--muted);
+    }
+    h1{margin:10px 0 8px; font-size:34px; line-height:1.15}
+    p{margin:0 0 14px; color:var(--muted); line-height:1.6}
+    .stage{
+      position:relative;
+      border-radius:20px;
+      border:1px dashed #ffffff33;
+      background:#ffffff08;
+      padding:18px;
+      min-height:360px;
+      overflow:hidden;
+    }
+    .q{
+      font-size:18px; font-weight:700; margin:0 0 12px;
+    }
+    .choices{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap:12px;
+      margin-top:10px;
+    }
+    button{
+      border:0; cursor:pointer;
+      padding:12px 14px;
+      border-radius:16px;
+      font-weight:800;
+      font-size:16px;
+      transition: transform .12s ease, filter .12s ease;
+      user-select:none;
+      touch-action: manipulation;
+      white-space:nowrap;
+    }
+    button:hover{transform: translateY(-1px); filter:brightness(1.05)}
+    .primary{background:linear-gradient(135deg, var(--accent), #ff7aa8); color:#1a0c14}
+    .ghost{background:#ffffff10; color:var(--text); border:1px solid var(--stroke)}
+    .roamer{position:absolute !important; left:58%; top:62%; transform:translate(-50%,-50%); z-index:10;}
+    .note{
+      margin-top:12px;
+      padding:10px 12px;
+      background:#ffffff10;
+      border:1px solid var(--stroke);
+      border-radius:14px;
+      color:var(--muted);
+      font-size:14px;
+      min-height:44px;
+      display:flex; align-items:center;
+    }
+    .footer{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; color:var(--muted); font-size:13px;}
+    canvas{position:fixed; inset:0; pointer-events:none}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <div class="top">
+      <div class="badge">💌 For: <b id="herName">Somya</b></div>
+      <div class="badge">From: <b id="yourName">Manu</b> 💖</div>
+    </div>
+
+    <h1 id="title">I have a question… 💘</h1>
+    <p id="subtitle">No pressure. Just vibes. But also… please be cute about it 😌</p>
+
+    <div class="stage" id="stage"></div>
+
+    <div class="footer">
+      <div>Tip: You can host this on GitHub Pages and send Somya the link 💌</div>
+      <div>Made with 💗</div>
+    </div>
+  </div>
+
+  <script>
+    const HER_NAME  = "Somya";
+    const YOUR_NAME = "Manu";
+
+    const stage = document.getElementById("stage");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+
+    const state = { datePlace:null, activity:null, love:null };
+
+    function el(tag, cls, text){
+      const n = document.createElement(tag);
+      if(cls) n.className = cls;
+      if(text) n.textContent = text;
+      return n;
+    }
+    function clearStage(){ stage.innerHTML = ""; }
+    function setTitle(t,s){ title.textContent=t; subtitle.textContent=s; }
+
+    function makeRoam(btn, bounds){
+      function place(){
+        const r = bounds.getBoundingClientRect();
+        const b = btn.getBoundingClientRect();
+        const x = 10 + Math.random()*(r.width - b.width - 20);
+        const y = 50 + Math.random()*(r.height - b.height - 20);
+        btn.style.left = x+"px";
+        btn.style.top  = y+"px";
+      }
+      btn.addEventListener("mouseenter", place);
+      btn.addEventListener("mousemove", place);
+      btn.addEventListener("touchstart", e => { e.preventDefault(); place(); }, {passive:false});
+      place();
+      window.addEventListener("resize", place);
+    }
+
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let W,H; function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+    addEventListener("resize", resize); resize();
+    let pieces=[];
+    function burst(){
+      pieces=[]; for(let i=0;i<200;i++) pieces.push({x:Math.random()*W,y:-20-Math.random()*H*.2,r:3+Math.random()*5,vx:(Math.random()-.5)*7,vy:2+Math.random()*7,a:Math.random()*6,va:(Math.random()-.5)*.25,l:120+Math.random()*80});
+      requestAnimationFrame(tick);
+    }
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      pieces.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.a+=p.va; p.l--;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.globalAlpha=Math.max(0,Math.min(1,p.l/120));
+        ctx.fillStyle=`hsl(${Math.random()*360},90%,65%)`; ctx.fillRect(-p.r,-p.r,p.r*2,p.r*2); ctx.restore();
+      });
+      pieces=pieces.filter(p=>p.l>0 && p.y<H+40);
+      if(pieces.length) requestAnimationFrame(tick);
+    }
+
+    function screen1(){
+      clearStage(); setTitle("Okay… important question 💘","Answer carefully 😌");
+      const q = el("div","q",`Will you go on a date with me, ${HER_NAME}?`);
+      const yes = el("button","primary","Yes 💖");
+      const no  = el("button","ghost roamer","No 🙃");
+      const note = el("div","note","(psst… the “No” button is shy 🙈)");
+      const wrap = document.createElement("div"); wrap.className="choices"; wrap.appendChild(yes);
+      stage.append(q, wrap, no, note);
+      makeRoam(no, stage);
+      yes.onclick = ()=>{ burst(); setTimeout(screen2, 400); };
+    }
+
+    function screen2(){
+      clearStage(); setTitle("Date spot 🍽️","Pick one 😏");
+      const q = el("div","q","Where should we go?");
+      const opts = ["Danbo","Indian Nepali Kitchen","1st ever Starbucks in Seattle"];
+      const wrap = document.createElement("div"); wrap.className="choices";
+      opts.forEach(o=>{
+        const b = el("button","ghost",o);
+        b.onclick=()=>{ state.datePlace=o; burst(); setTimeout(screen3,400); };
+        wrap.appendChild(b);
+      });
+      const note = el("div","note","Choose one 👇");
+      stage.append(q, wrap, note);
+    }
+
+    function screen3(){
+      clearStage(); setTitle("Weekend activity 🎨","Your pick!");
+      const q = el("div","q","Activity for the weekend?");
+      const opts = ["Pottery","Painting","Shooting range"];
+      const wrap = document.createElement("div"); wrap.className="choices";
+      opts.forEach(o=>{
+        const b = el("button","ghost",o);
+        b.onclick=()=>{ state.activity=o; burst(); setTimeout(screen4,400); };
+        wrap.appendChild(b);
+      });
+      const note = el("div","note","Pick one 👇");
+      stage.append(q, wrap, note);
+    }
+
+    function screen4(){
+      clearStage(); setTitle("Final question 😳","Be honest… but be cute.");
+      const q = el("div","q",`Do you love me, ${HER_NAME}?`);
+      const yes = el("button","primary","Yes too much 💘");
+      const lil = el("button","ghost roamer","Yes a little 🙂");
+      const wrap = document.createElement("div"); wrap.className="choices"; wrap.appendChild(yes);
+      const note = el("div","note","Choose wisely 😌");
+      stage.append(q, wrap, lil, note);
+      makeRoam(lil, stage);
+      yes.onclick = ()=>{ state.love="Yes too much"; burst(); screen5(); };
+    }
+
+    function screen5(){
+      clearStage(); setTitle("It’s a date!!! 💖","Screenshot this and send it to me 😏");
+      const sum = document.createElement("div");
+      sum.className="note";
+      sum.innerHTML = `
+        🍽️ <b>Place:</b> ${state.datePlace}<br/>
+        🎨 <b>Activity:</b> ${state.activity}<br/>
+        💘 <b>Love level:</b> ${state.love}<br/><br/>
+        🗓️ <b>Date:</b> Friday 13th Feb – Sunday 15th Feb<br/>
+        From <b>${YOUR_NAME}</b> to <b>${HER_NAME}</b>
+      `;
+      const again = el("button","ghost","Replay 🔁");
+      const wrap = document.createElement("div"); wrap.className="choices"; wrap.appendChild(again);
+      again.onclick = ()=>{ state.datePlace=null; state.activity=null; state.love=null; screen1(); };
+      stage.append(sum, wrap);
+      burst();
+    }
+
+    screen1();
+  </script>
+</body>
+</html>
